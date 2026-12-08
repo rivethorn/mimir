@@ -1,5 +1,6 @@
 package command
 
+import "core:bufio"
 import "core:fmt"
 import "core:os"
 import "core:path/filepath"
@@ -30,6 +31,7 @@ handle_install :: proc(args: reflags.Parsed_Args) -> ^reflags.Error {
 	defer delete_string(bin_dir)
 
 	name: string
+	updated := false
 	defer {
 		if name != "" {
 			delete_string(name)
@@ -59,13 +61,15 @@ handle_install :: proc(args: reflags.Parsed_Args) -> ^reflags.Error {
 		defer delete_string(pkg_path)
 
 		if os.exists(pkg_path) {
-			return reflags.command_fail(
-				"mimir install",
-				fmt.tprintf(
-					"Package '%s' is already installed on your system",
-					project_name,
-				),
-			)
+			confirmed, confirm_fail := confirm_install_update(project_name)
+			if confirm_fail != nil {
+				return confirm_fail
+			}
+			if !confirmed {
+				fmt.println("Update cancelled.")
+				return nil
+			}
+			updated = true
 		}
 
 		exe_name := fmt.tprintf("%s%s", project_name, exe_extension)
@@ -110,13 +114,15 @@ handle_install :: proc(args: reflags.Parsed_Args) -> ^reflags.Error {
 		defer delete_string(pkg_path)
 
 		if os.exists(pkg_path) {
-			return reflags.command_fail(
-				"mimir install",
-				fmt.tprintf(
-					"Package '%s' is already installed on your system",
-					pkg_name,
-				),
-			)
+			confirmed, confirm_fail := confirm_install_update(pkg_name)
+			if confirm_fail != nil {
+				return confirm_fail
+			}
+			if !confirmed {
+				fmt.println("Update cancelled.")
+				return nil
+			}
+			updated = true
 		}
 
 		fail := util.clone_repo(repo, pkg_name, tmp)
@@ -158,9 +164,9 @@ handle_install :: proc(args: reflags.Parsed_Args) -> ^reflags.Error {
 	fmt.println(
 		cli.color_ansi(ansi.BOLD),
 		cli.color_ansi(ansi.FG_BRIGHT_GREEN),
-		"\nSuccessfully ",
+		updated ? "\nSuccessfully updated " : "\nSuccessfully installed ",
 		cli.color_ansi(ansi.RESET),
-		"installed '",
+		"'",
 		cli.color_ansi(ansi.FG_BRIGHT_CYAN),
 		name,
 		cli.color_ansi(ansi.RESET),
@@ -169,4 +175,35 @@ handle_install :: proc(args: reflags.Parsed_Args) -> ^reflags.Error {
 	)
 
 	return nil
+}
+
+confirm_install_update :: proc(
+	pkg_name: string,
+) -> (
+	confirmed: bool,
+	fail: ^reflags.Error,
+) {
+	fmt.printf(
+		"Package '%s' is already installed. Update it? [y/N]: ",
+		pkg_name,
+	)
+
+	reader: bufio.Reader
+	stdin := os.to_stream(os.stdin)
+	bufio.reader_init(&reader, stdin, allocator = context.temp_allocator)
+	defer bufio.reader_destroy(&reader)
+	response, read_err := bufio.reader_read_string(
+		&reader,
+		'\n',
+		context.temp_allocator,
+	)
+	if read_err != nil && read_err != .EOF {
+		return false, reflags.command_fail(
+			"mimir install",
+			fmt.tprintf("Failed to read confirmation: %v", read_err),
+		)
+	}
+
+	response = strings.trim(response, " \t\r\n")
+	return response == "y" || response == "Y", nil
 }

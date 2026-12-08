@@ -116,7 +116,7 @@ Everything you can do, in one place:
 | `mimir run [pkg] [-cflag:<flag> ...] [-- args]` | Build if needed, then run the project or package; pass arguments through with `--` |
 | `mimir add-col <path>` (`ac`) | Create the directory and add it to `ols.json`, using the path as both name and path |
 | `mimir remove-col <name>` (`rc`) | Remove the collection and its directory; prompts before deleting files |
-| `mimir install <repo>` | Build a binary — the current project (`.`) or a remote one — and install it on your system |
+| `mimir install <repo>` | Build a binary — the current project (`.`) or a remote one — and install it on your system; prompts before updating an installed package |
 | `mimir uninstall <pkg>` | Remove an installed binary from your system |
 | `mimir list` | Show installed packages |
 | `mimir clean` | Nuke `bin/` and all build artifacts |

@@ -156,7 +156,7 @@ build_cli :: proc() -> reflags.CLI {
 	)
 	append(
 		&install_cmd.notes,
-		"Pass '.' to install the current project; otherwise give a site/owner/repo URL",
+		"Pass '.' to install the current project; otherwise give a site/owner/repo URL. If the package is already installed, you can choose to update it",
 	)
 	install_repo_builder := reflags.argument(
 		"repo",

@@ -42,12 +42,14 @@ get_collections :: proc(
 ) {
 	config: Ols
 
+	ols_path, _ := filepath.join({cwd, "ols.json"}, context.temp_allocator)
+
 	// Outside a project there is no ols.json: build with no collections.
-	if !os.exists("ols.json") {
+	if !os.exists(ols_path) {
 		return make([dynamic]string, 0, 4, context.temp_allocator), nil
 	}
 
-	config_file, err := os.read_entire_file("ols.json", context.temp_allocator)
+	config_file, err := os.read_entire_file(ols_path, context.temp_allocator)
 	if err != nil {
 		return nil, reflags.command_fail(
 			"mimir build",

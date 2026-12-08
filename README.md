@@ -5,8 +5,6 @@
     </div>
 </div>
 
----
-
 ## The idea
 
 Odin doesn't have a package manager. It's not an accident, and it's not
@@ -24,8 +22,6 @@ anyway. Mimir wraps the tools Odin already gives you — `odin build`
 and the like — into a unified workflow that feels natural to Odin developers.
 
 Git is the source of truth. Mimir just holds the door open for you.
-
----
 
 ## Installation
 
@@ -72,8 +68,6 @@ Hackers: `build.sh --debug` (`build.bat --debug` on Windows) produces
 (grouped by call site, plus bad frees) describes what's still allocated
 when the command finishes.
 
----
-
 ## The layout
 
 Mimir has opinions, but they're simple ones. Every command works inside a
@@ -102,8 +96,6 @@ my-lib/
 ├── ols.json
 └── odinfmt.json
 ```
-
----
 
 ## Commands
 
@@ -166,8 +158,6 @@ Useful when your hands are already on the keyboard.
   actually changed since the last build. Otherwise it says "Already at latest
   change" and gets on with running.
 
----
-
 ## What a fresh start looks like
 
 `mimir new hello` gives you a tiny `main.odin` that greets the world:
@@ -200,8 +190,6 @@ Add the library's directory to a project with `mimir add-col <path>`.
 Mimir reads `collections` from `ols.json` when building, so adding a
 collection automatically supplies Odin's `-collection` flag.
 
----
-
 ## Current state
 
 Every command is wired up and working: `new`, `build`, `run`, `add-col`,
@@ -220,8 +208,6 @@ appreciated in advance!
 Mimir's own internal packages remain in `pkgs/` and are configured as an
 OLS collection; projects created by Mimir start without a `pkgs/` folder or
 collection.
-
----
 
 ## Why it exists
 
